@@ -18,6 +18,8 @@ const GRACE_MS = PRESENCE_TIMEOUTS ? Number(process.env.PRESENCE_GRACE_MS) || 2 
 const CLOSING_TAB_MS = 15 * 1000; // after a tab closes (long enough for a reload)
 const LONG_POLL_MS = 15 * 1000;
 const SWEEP_MS = 5 * 1000;
+// Pause each player must leave between presses of Prev Board, Next Board and Next Game.
+const BOARD_BUTTON_MS = 3 * 1000;
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -41,7 +43,9 @@ function setupSessions(app, db, requireAuth) {
   // ---- Loading, saving, notifying -----------------------------------------
 
   function newEntry(s) {
-    return { s, presence: new Map(), waiters: new Set() };
+    // boardPresses: userID -> their last Prev Board / Next Board / Next Game
+    // press { at, refused } (not saved).
+    return { s, presence: new Map(), waiters: new Set(), boardPresses: new Map() };
   }
 
   // The session for a RuleSet, loading it from the database if needed.
@@ -575,16 +579,42 @@ function setupSessions(app, db, requireAuth) {
     res.status(204).end();
   });
 
-  // Runs a player action; `fn` returns an error message or nothing.
+  // Runs a player action; `fn` returns an error message (or an object with
+  // `error` and more for the browser) or nothing.
   function action(path, fn) {
     app.post(`/api/play/:rid/${path}`, requireAuth, (req, res) => {
       const ctx = load(req, res);
       if (!ctx) return;
       if (ctx.s.loggedOff.includes(ctx.uid)) return res.status(400).json({ error: "You have left this session. Click Join Session to rejoin." });
       const err = fn(ctx, req.body || {});
-      if (err) return res.status(400).json({ error: err });
+      if (err) return res.status(400).json(typeof err === 'string' ? { error: err } : err);
       changed(ctx.entry);
       res.json(view(ctx.entry, ctx.uid));
+    });
+  }
+
+  // Prev Board, Next Board and Next Game: refuses a player's presses that
+  // come too soon after their last one (a key held down, a stuck or repeated
+  // click). The three buttons count together, and refused presses count too,
+  // so pressing continuously never gets through: the player has to stop for
+  // BOARD_BUTTON_MS. Other players aren't affected.
+  function boardAction(path, label, fn) {
+    action(path, (ctx, body) => {
+      const { entry, uid, rs } = ctx;
+      const now = Date.now();
+      const last = entry.boardPresses.get(uid);
+      const refused = !!last && now - last.at < BOARD_BUTTON_MS;
+      entry.boardPresses.set(uid, { at: now, refused });
+      if (!refused) return fn(ctx, body);
+      // Log the first refusal of each burst.
+      if (!last.refused) {
+        const who = getMembers.all(rs.id).find((m) => m.user_id === uid)?.name;
+        console.log(`[too fast] ${who} (user ${uid}): ${label} in "${rs.name}"`);
+      }
+      return {
+        too_fast: true,
+        error: `You are pressing ${label} too quickly, so your extra presses were ignored. Make sure no key or button is being held down, then wait ${BOARD_BUTTON_MS / 1000} seconds before trying again.`,
+      };
     });
   }
 
@@ -617,7 +647,7 @@ function setupSessions(app, db, requireAuth) {
   });
 
   // Next Board: same player assignments, new words.
-  action('next-board', (ctx) => {
+  boardAction('next-board', 'Next Board', (ctx) => {
     const { s, rs } = ctx;
     if (s.status !== 'playing') return 'The game is not in progress.';
     const err = requireQuorum(ctx);
@@ -627,7 +657,7 @@ function setupSessions(app, db, requireAuth) {
   });
 
   // Next Game: new words, and player assignments by the Team Assignment Mode.
-  action('next-game', (ctx) => {
+  boardAction('next-game', 'Next Game', (ctx) => {
     const { s, rs, entry } = ctx;
     if (s.status !== 'playing') return 'The game is not in progress.';
     const err = requireQuorum(ctx);
@@ -859,7 +889,7 @@ function setupSessions(app, db, requireAuth) {
 
   // Prev Board: go back to the previous board of this session, with the
   // roles as they were when it was left.
-  action('prev-board', (ctx) => {
+  boardAction('prev-board', 'Prev Board', (ctx) => {
     const { s } = ctx;
     if (s.status !== 'playing') return 'The game is not in progress.';
     if (s.current <= 0) return 'This is the first board of the session.';

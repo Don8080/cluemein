@@ -2,6 +2,7 @@ import * as React from 'react';
 import axios from 'axios';
 import { WaitingRoom } from '~/ui/waiting_room';
 import { Board } from '~/ui/board';
+import { Popup } from '~/ui/popup';
 import { deviceId } from '~/ui/sound_popup';
 
 // A game's live session: the Waiting Room (A2) until play begins, then the
@@ -10,6 +11,7 @@ import { deviceId } from '~/ui/sound_popup';
 export const PlayScreen = ({ rulesetID }) => {
   const [view, setView] = React.useState(null);
   const [error, setError] = React.useState(null);
+  const [tooFast, setTooFast] = React.useState(null); // the warning's text
   const version = React.useRef(null);
   const tab = React.useMemo(() => Math.random().toString(36).slice(2), []);
   const base = `/api/play/${rulesetID}`;
@@ -65,6 +67,13 @@ export const PlayScreen = ({ rulesetID }) => {
         return true;
       })
       .catch((err) => {
+        if (err.response?.data?.too_fast) {
+          // Not an alert: they would pile up, and a held Enter key would
+          // dismiss them. Leaving the button stops a held key's presses.
+          (document.activeElement as HTMLElement)?.blur();
+          setTooFast(err.response.data.error);
+          return false;
+        }
         alert(err.response?.data?.error || 'Something went wrong.');
         return false;
       });
@@ -99,5 +108,21 @@ export const PlayScreen = ({ rulesetID }) => {
   }
   if (!view) return <p className="loading">Joining&hellip;</p>;
   if (view.status === 'waiting' || !view.board) return <WaitingRoom view={view} act={act} />;
-  return <Board view={view} act={act} />;
+  return (
+    <>
+      <Board view={view} act={act} />
+      {/* Only its Close button closes it, so repeated clicks on the page
+          behind it neither close it nor reach the board. */}
+      {tooFast && (
+        <Popup title="Too Many Presses" onClose={() => {}}>
+          <p>{tooFast}</p>
+          <div className="button-row">
+            <button type="button" onClick={() => setTooFast(null)}>
+              Close
+            </button>
+          </div>
+        </Popup>
+      )}
+    </>
+  );
 };
