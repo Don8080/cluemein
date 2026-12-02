@@ -38,7 +38,7 @@ const PlayerName = ({ p, me, onClick }) => (
       'player-name' + (p.role === 'cluer' ? ' cluer' : '') + (p.present ? '' : ' absent') + (p.user_id === me ? ' me' : '')
     }
     onClick={() => onClick(p)}
-    title={p.changed ? 'Role changed since this board was dealt' : undefined}
+    title={(p.changed ? 'Role changed since this board was dealt. ' : '') + 'Click to change role or leave session.'}
   >
     {p.name}
     {p.changed ? '*' : ''}
@@ -482,12 +482,12 @@ export const Board = ({ view, act }) => {
                 </button>
                 {/* With Fixed Roles, Next Game keeps the roles too, so Next Board would be the same. */}
                 {view.ruleset.team_mode !== 'fixed_roles' && (
-                  <button type="button" className="btn-amber" onClick={() => next('next-board')}>
+                  <button type="button" className="btn-amber" title="25 new words only." onClick={() => next('next-board')}>
                     Next Board <Arrow dir="right" />
                   </button>
                 )}
               </div>
-              <button type="button" className="btn-red" onClick={() => next('next-game')}>
+              <button type="button" className="btn-red" title="New words and team assignments." onClick={() => next('next-game')}>
                 Next Game
               </button>
             </div>
