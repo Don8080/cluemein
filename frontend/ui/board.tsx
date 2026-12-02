@@ -374,11 +374,15 @@ export const Board = ({ view, act }) => {
             Safe Click Mode{' '}
             <input type="checkbox" checked={safeClick} onChange={(e) => toggleSetting(null, 'safeClick')} />
           </label>
-          <label className="check">
+          <label
+            className="check"
+            title="When on, Floaters can click words to guess for the active team. It turns on automatically when the active team has no other guessers."
+          >
             Floaters Can Click{' '}
             <input
               type="checkbox"
               checked={view.floaters_can_click}
+              disabled={view.floaters_forced}
               onChange={(e) => act('floaters-can-click', { on: e.target.checked })}
             />
           </label>

@@ -340,10 +340,21 @@ function setupSessions(app, db, requireAuth) {
 
   // Guessers mark words; so do Floaters when nobody is a guesser (e.g. a
   // 2-player game).
+  // The team in play has no guessers of its own (e.g. Blue has only a
+  // Cluer while Red has a guesser): Floaters guess for it, whatever the
+  // Floaters Can Click setting, or nobody could.
+  function floatersNeeded(s) {
+    const board = currentBoard(s);
+    if (s.status !== 'playing' || !board || board.game.winning_team) return false;
+    const team = board.game.currentTeam();
+    return !Object.values(s.roles).some((r) => r.role === 'guesser' && r.team === team);
+  }
+
+  // Floaters mark words when they are the team in play's only guessers.
   function mayMark(s, uid) {
     const r = s.roles[uid];
     if (r?.role === 'guesser') return true;
-    return r?.role === 'floater' && !Object.values(s.roles).some((x) => x.role === 'guesser');
+    return r?.role === 'floater' && floatersNeeded(s);
   }
 
   function mayClick(s, uid) {
@@ -351,7 +362,7 @@ function setupSessions(app, db, requireAuth) {
     const r = s.roles[uid];
     if (s.status !== 'playing' || !board || board.game.winning_team || !r) return false;
     if (r.role === 'guesser') return r.team === board.game.currentTeam();
-    if (r.role === 'floater') return s.floatersCanClick;
+    if (r.role === 'floater') return s.floatersCanClick || floatersNeeded(s);
     return false; // Cluers never click
   }
 
@@ -408,7 +419,10 @@ function setupSessions(app, db, requireAuth) {
       quorum: { present: presentCount, needed: rs.min_players },
       resumable: s.resumable,
       boards_played: s.boards.length, // 0 before the session's first game
-      floaters_can_click: s.floatersCanClick,
+      // The checkbox shows on (and can't be turned off) while the team in
+      // play has no guessers of its own.
+      floaters_can_click: s.floatersCanClick || floatersNeeded(s),
+      floaters_forced: floatersNeeded(s),
       // Timer sound per device (one browser): devices maps id -> on; any_on
       // covers the devices of players who are here.
       sound: soundView(s, present),
