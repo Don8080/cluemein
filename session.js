@@ -19,7 +19,7 @@ const CLOSING_TAB_MS = 15 * 1000; // after a tab closes (long enough for a reloa
 const LONG_POLL_MS = 15 * 1000;
 const SWEEP_MS = 5 * 1000;
 // Pause each player must leave between presses of Prev Board, Next Board and Next Game.
-const BOARD_BUTTON_MS = 3 * 1000;
+const BOARD_BUTTON_MS = 500;
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -627,7 +627,7 @@ function setupSessions(app, db, requireAuth) {
       }
       return {
         too_fast: true,
-        error: `You are pressing ${label} too quickly, so your extra presses were ignored. Make sure no key or button is being held down, then wait ${BOARD_BUTTON_MS / 1000} seconds before trying again.`,
+        error: `You are pressing ${label} too quickly, so your extra presses were ignored. Make sure no key or button is being held down, then try again.`,
       };
     });
   }
