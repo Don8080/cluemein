@@ -88,7 +88,8 @@ export const HowToPlay = ({ onClose }) => (
       </p>
       <p>
         <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row. With 4 players, this
-        goal ranks below the Third Goal, since otherwise only two pairs of Cluers would ever face each other.
+        goal ranks below the Third Goal, since otherwise each person would play the Cluer role against the same
+        person every time.
       </p>
       <p>
         <b>Third Goal:</b> Pairs of Cluers (eg Player A vs Player D) are repeated as evenly as the Primary Goal
