@@ -69,6 +69,8 @@ export const HowToPlay = ({ onClose }) => (
           distributed.
         </li>
       </ol>
+
+      <h3>Overriding Assignments</h3>
       <p>
         By clicking a player's name on the game board, players can make manual changes to player roles at any time. In all cases, changing a Cluer forces a new board.
       </p>
