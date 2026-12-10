@@ -4,9 +4,10 @@
 //   1. Spread the Cluer role AND the Floater role evenly (equal priority):
 //      between any two players, Cluer turns counted from when the later of
 //      them joined differ by at most 1, and so do Floater turns.
-//   2. Don't repeat the same two Cluers facing off 2 or more times more than
+//   2. Nobody is a Cluer, or the lone Floater, twice in a row.
+//   3. Don't repeat the same two Cluers facing off 2 or more times more than
 //      another pair.
-//   3. Don't pair the same Cluer and guesser more than 2 times more than
+//   4. Don't pair the same Cluer and guesser more than 2 times more than
 //      another Cluer–guesser pair.
 //
 // `stats` lives in the session and is updated here:
@@ -17,6 +18,8 @@
 //   floatAt  userID -> [assignment numbers when they were a Floater]
 //   faceoff  "a-b" -> times a and b were the two Cluers
 //   pairs    "cluer>guesser" -> times together
+//   last     { cluers, lone } from the latest game: its Cluers, and its
+//            Floater if there was exactly one (goal 2)
 
 let rand = Math.random;
 
@@ -89,6 +92,20 @@ function turnsFair(stats, key, ids, bump) {
   }
   return true;
 }
+// Goal 2: how many of these Cluers and (lone) Floater had the same role
+// last game.
+function repeats(stats, cluers, floaters) {
+  const last = stats.last || { cluers: [], lone: null };
+  const lone = floaters.length === 1 && floaters[0] === last.lone ? 1 : 0;
+  return cluers.filter((id) => last.cluers.includes(id)).length + lone;
+}
+const setLast = (stats, cluers, floaters) =>
+  (stats.last = { cluers: [...cluers], lone: floaters.length === 1 ? floaters[0] : null });
+const addLastCluer = (stats, id) => {
+  stats.last = stats.last || { cluers: [], lone: null };
+  if (!stats.last.cluers.includes(id)) stats.last.cluers.push(id);
+};
+
 const cluersFair = (stats, ids, bump) => turnsFair(stats, 'cluerAt', ids, bump);
 const floatersFair = (stats, ids, bump) => turnsFair(stats, 'floatAt', ids, bump);
 // Turns since this player joined (tie-breaks).
@@ -146,8 +163,8 @@ function lookahead(stats, ids, depth) {
 const planDepth = (n) => (n <= 6 ? 4 : n <= 8 ? 3 : 2);
 
 // Goal 1 first: a Cluer pair that keeps both Cluer and Floater turns even
-// (equal priority: the fewest of the two rules broken). Then goals 2 and 3:
-// the best face-off balance (now and a few games ahead), then the best
+// (equal priority: the fewest of the two rules broken). Then goals 2 to 4:
+// no back-to-back Cluer or lone Floater, the best face-off balance (now and a few games ahead), then the best
 // Cluer–guesser balance the pair allows.
 //
 // Cluers and Floaters are chosen together, looking a few games ahead: a
@@ -190,7 +207,7 @@ function chooseCluers(stats, ids, g) {
   for (const o of options) {
     const info = pairInfo(o.pair);
     o.broken = (info.cluerOK ? 0 : 1) + (floatersFair(stats, ids, o.floaters) ? 0 : 1);
-    o.cheap = [o.broken, ...info.catchUp, o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
+    o.cheap = [o.broken, ...info.catchUp, repeats(stats, o.pair, o.floaters), o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
   }
   options.sort((a, b) => compareScores(a.cheap, b.cheap));
 
@@ -315,7 +332,7 @@ function assignSingle(stats, ids) {
     const guessers = ids.length === 2 ? [] : others;
     const broken = (cluersFair(stats, ids, [c]) ? 0 : 1) + (floatersFair(stats, ids, floaters) ? 0 : 1);
     const [pairSpread, pairSq] = pairScore(stats, ids, guessers.map((g) => `${c}>${g}`));
-    return { c, floaters, guessers, score: [broken, recent(stats, 'cluerAt', c), pairSpread, pairSq, rand()] };
+    return { c, floaters, guessers, score: [broken, repeats(stats, [c], floaters), recent(stats, 'cluerAt', c), pairSpread, pairSq, rand()] };
   });
   const { c, floaters, guessers } = best(options, (o) => o.score);
   const roles = { [c]: { team: 'both', role: 'cluer' } };
@@ -324,6 +341,7 @@ function assignSingle(stats, ids) {
   if (red) roles[red] = { team: 'red', role: 'guesser' };
   if (blue) roles[blue] = { team: 'blue', role: 'guesser' };
 
+  setLast(stats, [c], floaters);
   floaters.forEach((id) => stats.floatAt[id].push(stats.n));
   stats.cluerAt[c].push(stats.n);
   stats.n++;
@@ -353,6 +371,7 @@ function assignRoles(stats, ids, minTeamSize, { single = false } = {}) {
   blue.forEach((id) => (roles[id] = { team: 'blue', role: 'guesser' }));
   floaters.forEach((id) => (roles[id] = { team: null, role: 'floater' }));
 
+  setLast(stats, [c1, c2], floaters);
   floaters.forEach((id) => stats.floatAt[id].push(stats.n)); // this assignment's number
   applyCluers(stats, [c1, c2]);
   const inc = (obj, key) => (obj[key] = (obj[key] || 0) + 1);
@@ -365,8 +384,9 @@ function assignRoles(stats, ids, minTeamSize, { single = false } = {}) {
 }
 
 // Fixed Teams: the teams stay as they are; pick one new Cluer from each
-// (`red` and `blue` are the present members of each team) by goals 1 and 2
-// only: keep Cluer turns even where the teams allow, then the least-repeated
+// (`red` and `blue` are the present members of each team) by goals 1 to 3
+// only: keep Cluer turns even where the teams allow, then not last game's
+// Cluers, then the least-repeated
 // face-off, then whoever has had the fewest turns, then at random. Records
 // the turns, face-off and pairings. Returns [redCluer, blueCluer].
 function chooseTeamCluers(stats, ids, red, blue) {
@@ -378,8 +398,9 @@ function chooseTeamCluers(stats, ids, red, blue) {
     applyCluers(stats, p);
     const face = faceoffScore(stats, ids);
     undoCluers(stats, p);
-    return [cluersFair(stats, ids, p) ? 0 : 1, face[0], recent(p[0]) + recent(p[1]), face[1], rand()];
+    return [cluersFair(stats, ids, p) ? 0 : 1, repeats(stats, p, []), face[0], recent(p[0]) + recent(p[1]), face[1], rand()];
   });
+  setLast(stats, [redCluer, blueCluer], []);
   applyCluers(stats, [redCluer, blueCluer]);
   const inc = (key) => (stats.pairs[key] = (stats.pairs[key] || 0) + 1);
   red.filter((id) => id !== redCluer).forEach((id) => inc(`${redCluer}>${id}`));
@@ -399,6 +420,7 @@ function promoteCluer(stats, ids, guessers, otherCluer, teammates) {
     otherCluer ? stats.faceoff[pairKey(c, otherCluer)] || 0 : 0,
     rand(),
   ]);
+  addLastCluer(stats, pick);
   stats.cluerAt[pick].push(stats.n);
   if (otherCluer) stats.faceoff[pairKey(pick, otherCluer)] = (stats.faceoff[pairKey(pick, otherCluer)] || 0) + 1;
   stats.n++;
@@ -412,6 +434,7 @@ function promoteCluer(stats, ids, guessers, otherCluer, teammates) {
 // assignment counts toward rotation (the dropped one isn't undone).
 function recordCluer(stats, ids, cluer, otherCluer, teammates) {
   register(stats, ids);
+  addLastCluer(stats, cluer);
   stats.cluerAt[cluer].push(stats.n);
   if (otherCluer) stats.faceoff[pairKey(cluer, otherCluer)] = (stats.faceoff[pairKey(cluer, otherCluer)] || 0) + 1;
   stats.n++;

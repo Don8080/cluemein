@@ -87,16 +87,19 @@ export const HowToPlay = ({ onClose }) => (
         joined, and starts with as many Floater turns as whoever has floated least.
       </p>
       <p>
-        <b>Secondary Goal:</b> Pairs of Cluers (eg Player A vs Player D) are repeated as evenly as the Primary Goal
+        <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row.
+      </p>
+      <p>
+        <b>Third Goal:</b> Pairs of Cluers (eg Player A vs Player D) are repeated as evenly as the Primary Goal
         allows: usually no more than one time more than other pairs, occasionally two.
       </p>
       <p>
-        <b>Tertiary Goal (lowest priority):</b> Cluer A should not be paired with Guesser B more than 2 times in excess
+        <b>Fourth Goal (lowest priority):</b> Cluer A should not be paired with Guesser B more than 2 times in excess
         of any other Cluer-Guesser pair.
       </p>
       <p>
-        With <b>Fixed Teams</b>, only the Cluers change: one is chosen from each team by the Primary and Secondary
-        Goals, as far as the teams allow.
+        With <b>Fixed Teams</b>, only the Cluers change: one is chosen from each team by the Primary, Secondary and
+        Third Goals, as far as the teams allow.
       </p>
       <p>
         <b>Floaters:</b> There is a Floater when the players can not be split into two equal teams, and there may be
