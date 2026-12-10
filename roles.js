@@ -106,6 +106,11 @@ const addLastCluer = (stats, id) => {
   if (!stats.last.cluers.includes(id)) stats.last.cluers.push(id);
 };
 
+// With 4 players goal 2 would allow only two Cluer face-offs (A & B, then
+// C & D, then A & B again...), so there it ranks just below the face-off
+// spread instead.
+const repeatsLast = (ids) => ids.length === 4;
+
 const cluersFair = (stats, ids, bump) => turnsFair(stats, 'cluerAt', ids, bump);
 const floatersFair = (stats, ids, bump) => turnsFair(stats, 'floatAt', ids, bump);
 // Turns since this player joined (tie-breaks).
@@ -207,7 +212,8 @@ function chooseCluers(stats, ids, g) {
   for (const o of options) {
     const info = pairInfo(o.pair);
     o.broken = (info.cluerOK ? 0 : 1) + (floatersFair(stats, ids, o.floaters) ? 0 : 1);
-    o.cheap = [o.broken, ...info.catchUp, repeats(stats, o.pair, o.floaters), o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
+    o.repeats = repeats(stats, o.pair, o.floaters);
+    o.cheap = [o.broken, ...info.catchUp, repeatsLast(ids) ? 0 : o.repeats, o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
   }
   options.sort((a, b) => compareScores(a.cheap, b.cheap));
 
@@ -216,7 +222,7 @@ function chooseCluers(stats, ids, g) {
   const full = (o) => {
     const split = bestSplit(stats, ids, o.pair[0], o.pair[1], g, o.floaters).score;
     const fut = future(o.pair);
-    return [...o.cheap.slice(0, 1), o.deadEnd, ...o.cheap.slice(1), fut[0], split[0], split[1], fut[1], pairInfo(o.pair).now[1], split[2], rand()];
+    return [...o.cheap.slice(0, 1), o.deadEnd, ...o.cheap.slice(1), fut[0], repeatsLast(ids) ? o.repeats : 0, split[0], split[1], fut[1], pairInfo(o.pair).now[1], split[2], rand()];
   };
   const deadEnd = (o) => {
     if (o.broken) return 1;
@@ -398,7 +404,8 @@ function chooseTeamCluers(stats, ids, red, blue) {
     applyCluers(stats, p);
     const face = faceoffScore(stats, ids);
     undoCluers(stats, p);
-    return [cluersFair(stats, ids, p) ? 0 : 1, repeats(stats, p, []), face[0], recent(p[0]) + recent(p[1]), face[1], rand()];
+    const r = repeats(stats, p, []);
+    return [cluersFair(stats, ids, p) ? 0 : 1, repeatsLast(ids) ? 0 : r, face[0], repeatsLast(ids) ? r : 0, recent(p[0]) + recent(p[1]), face[1], rand()];
   });
   setLast(stats, [redCluer, blueCluer], []);
   applyCluers(stats, [redCluer, blueCluer]);

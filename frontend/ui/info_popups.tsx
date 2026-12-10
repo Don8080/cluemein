@@ -87,7 +87,8 @@ export const HowToPlay = ({ onClose }) => (
         joined, and starts with as many Floater turns as whoever has floated least.
       </p>
       <p>
-        <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row.
+        <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row. With 4 players, this
+        goal ranks below the Third Goal, since otherwise only two pairs of Cluers would ever face each other.
       </p>
       <p>
         <b>Third Goal:</b> Pairs of Cluers (eg Player A vs Player D) are repeated as evenly as the Primary Goal
