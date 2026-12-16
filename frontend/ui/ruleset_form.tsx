@@ -258,15 +258,18 @@ const TeamModeHelp = ({ onClose }) => (
       <li>
         <b>Fixed Teams:</b> In the first game, teams and roles are randomly assigned. Players can make any changes they like. Clicking Next Game
         will not change team members, but the Cluer roles are selected randomly taking care to keep roles fairly
-        distributed.
+        distributed. In other words, once on the Red team, a player remains assigned to the Red team sometimes as
+        Cluer, sometimes as Guesser. Players can override automatic assignments though.
       </li>
       <li>
         <b>Fixed Roles:</b> In the first game, teams and roles are randomly assigned. Players can make any changes they like. Clicking Next Game
-        will not change team members or roles. The assigned Cluers remain Cluers.
+        will not change team members or roles. The assigned Cluers remain Cluers. In other words, the Red Cluer remains
+        the Red Cluer and Blue Guessers remain Blue Guessers, etc.
       </li>
       <li>
         <b>Random:</b> Roles and team membership are assigned randomly at every game, taking care to keep roles
-        fairly distributed.
+        fairly distributed. Each player will have turns as Red Cluer, Blue Cluer, Red Guesser, Blue Guesser and
+        Floater (if there are Floaters).
       </li>
     </ol>
     <p>In all cases, changing a Cluer forces a new board. Players can make manual changes at any time.</p>
