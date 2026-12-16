@@ -50,9 +50,9 @@ export const GettingStarted = ({ onClose }) => (
         If you have NOT been invited to join an existing group of players, or you want to play with a different group of
         people, click <u>Create Game</u> from the Start page. You will have the option of copying specifications from
         any games you are a member of, or alternatively, making all choices yourself. When defining a game, select
-        players’ names and email addresses, and make choices about the vocabulary to use, and the default mode of play
+        players’ names and email addresses, and make choices about the vocabulary to use, the default mode of play
         and other options. If some (or all other) players do not have an account yet, you can invite players (send an
-        invitation email) so they skip the verification step.
+        invitation email) so they skip the email verification step.
       </p>
     </div>
     <CloseRow onClose={onClose} />
