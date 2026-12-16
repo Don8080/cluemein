@@ -14,6 +14,16 @@ const CloseRow = ({ onClose }) => (
 export const GettingStarted = ({ onClose }) => (
   <Popup title="Getting Started" onClose={onClose} wide>
     <div className="info-text">
+      <h3>
+        Logging In <span style={{ fontWeight: 'normal' }}>(a requirement)</span>
+      </h3>
+      <p>If you were sent an email invitation, simply follow the link to enter a password and create an account.</p>
+      <p>
+        Otherwise, click Login from the Start page, enter your email address and a password, then click Create Account.
+        You will receive a verification email. If you don't see it soon, check your spam folder.
+      </p>
+
+      <h3>Joining a Game Session</h3>
       <p>
         If you have been invited to join an existing group of players, once the host has added your email address you
         will see your game listed in the dropdown list of games to choose from. As a newcomer, there will most likely be
@@ -34,10 +44,15 @@ export const GettingStarted = ({ onClose }) => (
           board.
         </li>
       </ul>
+
+      <h3>Creating a Game</h3>
       <p>
-        If you have NOT been invited to join an existing group of players, click <u>Create Game</u> to define a game,
-        add players’ names and email addresses, and make choices about the vocabulary to use, and the default mode of
-        play.
+        If you have NOT been invited to join an existing group of players, or you want to play with a different group of
+        people, click <u>Create Game</u> from the Start page. You will have the option of copying specifications from
+        any games you are a member of, or alternatively, making all choices yourself. When defining a game, select
+        players’ names and email addresses, and make choices about the vocabulary to use, and the default mode of play
+        and other options. If some (or all other) players do not have an account yet, you can invite players (send an
+        invitation email) so they skip the verification step.
       </p>
     </div>
     <CloseRow onClose={onClose} />
