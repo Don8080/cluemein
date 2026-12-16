@@ -72,19 +72,16 @@ export const HowToPlay = ({ onClose }) => (
         <li>
           <b>Fixed Teams:</b> In the first game, teams and roles are randomly assigned. Players can make any changes
           they like. Clicking <u>Next Game</u> will not change team members, but the Cluer roles are selected randomly
-          taking care to keep roles fairly distributed (see below). In other words, once on the Red team, a player remains assigned to the
-          Red team sometimes as Cluer, sometimes as Guesser. Players can override automatic assignments though.
+          taking care to keep roles fairly distributed (see below).
         </li>
         <li>
           <b>Fixed Roles:</b> In the first game, teams and roles are randomly assigned. Players can make any changes
           they like. Clicking <u>Next Game</u> will not change team members or roles. The assigned Cluers remain Cluers
-          until manually changed. In other words, the Red Cluer remains the Red Cluer and Blue Guessers remain Blue
-          Guessers, etc.
+          until manually changed.
         </li>
         <li>
           <b>Random:</b> Roles and team membership are assigned randomly at every game, taking care to keep roles fairly
-          distributed. Each player will have turns as Red Cluer, Blue Cluer, Red Guesser, Blue Guesser and Floater (if
-          there are Floaters).
+          distributed.
         </li>
       </ol>
 
