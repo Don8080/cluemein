@@ -213,7 +213,11 @@ function chooseCluers(stats, ids, g) {
     const info = pairInfo(o.pair);
     o.broken = (info.cluerOK ? 0 : 1) + (floatersFair(stats, ids, o.floaters) ? 0 : 1);
     o.repeats = repeats(stats, o.pair, o.floaters);
-    o.cheap = [o.broken, ...info.catchUp, repeatsLast(ids) ? 0 : o.repeats, o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
+    // Among fair choices, whoever has had the fewest Cluer turns since they
+    // joined goes first (ranked with goal 2).
+    o.turns = o.pair.reduce((n, id) => n + recent(stats, 'cluerAt', id), 0);
+    const low = repeatsLast(ids);
+    o.cheap = [o.broken, ...info.catchUp, low ? 0 : o.repeats, low ? 0 : o.turns, o.floaters.reduce((n, id) => n + recent(stats, 'floatAt', id), 0), info.now[0]];
   }
   options.sort((a, b) => compareScores(a.cheap, b.cheap));
 
@@ -222,7 +226,7 @@ function chooseCluers(stats, ids, g) {
   const full = (o) => {
     const split = bestSplit(stats, ids, o.pair[0], o.pair[1], g, o.floaters).score;
     const fut = future(o.pair);
-    return [...o.cheap.slice(0, 1), o.deadEnd, ...o.cheap.slice(1), fut[0], repeatsLast(ids) ? o.repeats : 0, split[0], split[1], fut[1], pairInfo(o.pair).now[1], split[2], rand()];
+    return [...o.cheap.slice(0, 1), o.deadEnd, ...o.cheap.slice(1), fut[0], ...(repeatsLast(ids) ? [o.repeats, o.turns] : [0, 0]), split[0], split[1], fut[1], pairInfo(o.pair).now[1], split[2], rand()];
   };
   const deadEnd = (o) => {
     if (o.broken) return 1;
@@ -405,7 +409,9 @@ function chooseTeamCluers(stats, ids, red, blue) {
     const face = faceoffScore(stats, ids);
     undoCluers(stats, p);
     const r = repeats(stats, p, []);
-    return [cluersFair(stats, ids, p) ? 0 : 1, repeatsLast(ids) ? 0 : r, face[0], repeatsLast(ids) ? r : 0, recent(p[0]) + recent(p[1]), face[1], rand()];
+    const t = recent(p[0]) + recent(p[1]);
+    const low = repeatsLast(ids);
+    return [cluersFair(stats, ids, p) ? 0 : 1, low ? 0 : r, low ? 0 : t, face[0], low ? r : 0, low ? t : 0, face[1], rand()];
   });
   setLast(stats, [redCluer, blueCluer], []);
   applyCluers(stats, [redCluer, blueCluer]);

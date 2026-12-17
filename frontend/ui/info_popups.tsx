@@ -102,7 +102,8 @@ export const HowToPlay = ({ onClose }) => (
         joined.
       </p>
       <p>
-        <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row. With 4 players, this
+        <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row. Also, among equally
+        fair choices, the players with the fewest Cluer turns since they joined go first. With 4 players, this
         goal ranks below the Third Goal, since otherwise each person would play the Cluer role against the same
         other Cluer every time.
       </p>
