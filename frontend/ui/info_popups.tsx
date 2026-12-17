@@ -92,16 +92,14 @@ export const HowToPlay = ({ onClose }) => (
 
       <h3>Role Assignments</h3>
       <p>
-        Roles are chosen to best meet these goals, in priority order; chance only decides between equally good choices.
-        The computer also looks a few games ahead, so that a choice that is fair now does not make the next games
-        unfair.
+        Role assignments are made with the following goals in priority order:
       </p>
       <p>
         <b>Primary Goal (highest priority):</b> The main goal is to distribute the Cluer role and the Floater role (if
         it exists) as evenly as possible, with equal priority. So, assuming the same players throughout a session,
         Player A may perform the Cluer role one more time than Player B, but not 2 more times, and the same holds for
-        the Floater role. A player who joins late is compared with the others only on the games played since they
-        joined, and starts with as many Floater turns as whoever has floated least.
+        the Floater role. A player who joins late is compared with the others only on the games played since the new player
+        joined.
       </p>
       <p>
         <b>Secondary Goal:</b> No one should be a Cluer, or the lone Floater, twice in a row. With 4 players, this
