@@ -13,8 +13,23 @@ const REQUIRED_TABLES = ['users', 'rulesets', 'ruleset_members', 'wordlists', 's
 
 // Backup file names start with Prod- on Railway and Dev- anywhere else.
 const SERVER = process.env.RAILWAY_ENVIRONMENT_NAME ? 'Prod' : 'Dev';
-// yyyy-mm-dd-hhmmss (UTC)
-const stamp = () => new Date().toISOString().slice(0, 19).replace('T', '-').replace(/:/g, '');
+// yyyy-mm-dd-hhmmss in US Eastern time (Railway's own clock is UTC).
+const stamp = () => {
+  const p = {};
+  new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+    .formatToParts(new Date())
+    .forEach(({ type, value }) => (p[type] = value));
+  return `${p.year}-${p.month}-${p.day}-${p.hour}${p.minute}${p.second}`;
+};
 const fileSize = (p) => (fs.existsSync(p) ? fs.statSync(p).size : 0);
 // The database file plus its write-ahead log.
 const dbBytes = () => fileSize(DB_PATH) + fileSize(DB_PATH + '-wal');
