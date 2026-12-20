@@ -13,7 +13,8 @@ const REQUIRED_TABLES = ['users', 'rulesets', 'ruleset_members', 'wordlists', 's
 
 // Backup file names start with Prod- on Railway and Dev- anywhere else.
 const SERVER = process.env.RAILWAY_ENVIRONMENT_NAME ? 'Prod' : 'Dev';
-const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+// yyyy-mm-dd-hhmmss (UTC)
+const stamp = () => new Date().toISOString().slice(0, 19).replace('T', '-').replace(/:/g, '');
 const fileSize = (p) => (fs.existsSync(p) ? fs.statSync(p).size : 0);
 // The database file plus its write-ahead log.
 const dbBytes = () => fileSize(DB_PATH) + fileSize(DB_PATH + '-wal');
