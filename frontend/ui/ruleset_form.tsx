@@ -100,6 +100,42 @@ export function settingsProblem(s, needLists) {
   return null;
 }
 
+// Modify Game: everything wrong or illogical in the form, as a list of
+// messages (empty when it can be saved). The server checks the rest
+// (duplicate players, web addresses...).
+export function settingsProblems(s) {
+  const problems = [];
+  const hours = Number(s.max_session_hours);
+  const minPlayers = Number(s.min_players);
+  const minTeam = Number(s.min_team_size);
+  if (!(hours > 0 && hours <= 72)) problems.push('Maximum Session Duration must be more than 0 and at most 72 hours.');
+  const playersOK = Number.isInteger(minPlayers) && minPlayers >= 2;
+  if (!playersOK) problems.push('Minimum Number of Players must be a whole number, 2 or more.');
+  const teamOK = Number.isInteger(minTeam) && minTeam >= 2;
+  if (!teamOK) problems.push('Minimum Team Size must be a whole number, 2 or more.');
+  if (playersOK && teamOK) {
+    // With 2 or 3 players a Single Cluer counts on both teams (see rulesets.js).
+    const maxTeam = minPlayers <= 3 ? minPlayers : minPlayers - 1;
+    if (minTeam > maxTeam) {
+      problems.push(
+        `Minimum Team Size (${minTeam}) is too large. When the Minimum Number of Players is ${minPlayers}, it can be at most ${maxTeam}.`
+      );
+    }
+  }
+  const listed = s.players.filter((p) => !isBlank(p));
+  if (listed.some((p) => !p.name.trim() || !p.email.trim())) problems.push('Every player needs both a name and an email.');
+  if (listed.length < 2) problems.push('A game needs at least 2 players.');
+  else if (playersOK && minPlayers > listed.length) {
+    problems.push(
+      `Minimum Number of Players (${minPlayers}) is more than the ${listed.length} players listed, so a game could never begin.`
+    );
+  }
+  if (s.timer_on && !(Number(s.first_turn_minutes) > 0 && Number(s.next_turn_minutes) > 0)) {
+    problems.push('Both turn durations must be more than 0 when the Timer is on.');
+  }
+  return problems;
+}
+
 const STATUS_LABELS = { pending: 'Pending', verified: 'Verified' };
 const looksLikeEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 

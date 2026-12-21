@@ -1,6 +1,6 @@
 import * as React from 'react';
 import axios from 'axios';
-import { RulesetForm, settingsFromRuleset, settingsProblem, settingsToRequest } from '~/ui/ruleset_form';
+import { RulesetForm, settingsFromRuleset, settingsProblems, settingsToRequest } from '~/ui/ruleset_form';
 import { Vocabulary } from '~/ui/vocabulary';
 import { Popup } from '~/ui/popup';
 import { SoundRows } from '~/ui/sound_rows';
@@ -45,6 +45,20 @@ const RenamePopup = ({ rulesetID, oldName, onRenamed, onClose }) => {
 
 const errorText = (err) => err.response?.data?.error || 'Something went wrong. Please try again.';
 
+// Why the settings can't be saved.
+const CannotSavePopup = ({ problems, onClose }) => (
+  <Popup title="Can't Save Game" onClose={onClose}>
+    {problems.map((p) => (
+      <p key={p}>{p}</p>
+    ))}
+    <div className="button-row centered">
+      <button type="button" autoFocus onClick={onClose}>
+        Close
+      </button>
+    </div>
+  </Popup>
+);
+
 // (B2) Modify Game. Any member of the game can change it.
 export const ModifyGame = ({ rulesetID }) => {
   const [ruleset, setRuleset] = React.useState(null);
@@ -52,6 +66,7 @@ export const ModifyGame = ({ rulesetID }) => {
   const [lists, setLists] = React.useState([]);
   const [showVocabulary, setShowVocabulary] = React.useState(false);
   const [error, setError] = React.useState(null);
+  const [saveProblems, setSaveProblems] = React.useState([]); // shown in a popup
   const [busy, setBusy] = React.useState(false);
 
   const load = () =>
@@ -81,12 +96,17 @@ export const ModifyGame = ({ rulesetID }) => {
 
   const save = async () => {
     setError(null);
+    const problems = settingsProblems(settings);
+    if (problems.length) {
+      setSaveProblems(problems);
+      return;
+    }
     setBusy(true);
     try {
       await axios.put(`/api/rulesets/${rulesetID}`, settingsToRequest(settings));
       goBack();
     } catch (err) {
-      setError(errorText(err));
+      setSaveProblems([errorText(err)]);
       setBusy(false);
     }
   };
@@ -111,8 +131,6 @@ export const ModifyGame = ({ rulesetID }) => {
   if (!settings) {
     return <div id="ruleset-screen">{error ? <div className="form-error">{error}</div> : <p>Loading…</p>}</div>;
   }
-
-  const problem = settingsProblem(settings, false);
 
   return (
     <div id="ruleset-screen">
@@ -149,10 +167,9 @@ export const ModifyGame = ({ rulesetID }) => {
       />
 
       {error && <div className="form-error">{error}</div>}
-      {!error && problem && <div className="form-hint">{problem}</div>}
 
       <div className="button-row">
-        <button type="button" className="primary" disabled={busy || deleted || !!problem} onClick={save}>
+        <button type="button" className="primary" disabled={busy || deleted} onClick={save}>
           Save
         </button>
         <button type="button" onClick={goBack}>
@@ -162,6 +179,8 @@ export const ModifyGame = ({ rulesetID }) => {
           {deleted ? 'Restore Game' : 'Delete'}
         </button>
       </div>
+
+      {saveProblems.length > 0 && <CannotSavePopup problems={saveProblems} onClose={() => setSaveProblems([])} />}
 
       {renaming && (
         <RenamePopup
