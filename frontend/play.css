@@ -1018,6 +1018,11 @@ button.clue-chip.missing.add:hover {
   color: #4183cc;
 }
 
+/* A posted clue shows in capitals, like the guess lists. */
+.clue-word.posted {
+  text-transform: uppercase;
+}
+
 .clue-word.red::placeholder {
   color: #ecaaaa;
   font-weight: normal;
