@@ -2,10 +2,11 @@ import * as React from 'react';
 import axios from 'axios';
 import {
   DescriptionInput,
+  ProblemsPopup,
   RulesetForm,
   defaultSettings,
   gameLabel,
-  settingsProblem,
+  settingsProblems,
   settingsToRequest,
   Req,
 } from '~/ui/ruleset_form';
@@ -21,7 +22,7 @@ export const CreateGame = ({ user }) => {
   const [copyFrom, setCopyFrom] = React.useState('');
   const [lists, setLists] = React.useState([]);
   const [settings, setSettings] = React.useState(defaultSettings(user.email));
-  const [error, setError] = React.useState(null);
+  const [problems, setProblems] = React.useState([]); // why Add Game failed, shown in a popup
   const [copyError, setCopyError] = React.useState(null); // shown under Copy From
   const [busy, setBusy] = React.useState(false);
 
@@ -31,7 +32,6 @@ export const CreateGame = ({ user }) => {
   }, []);
 
   const copy = async () => {
-    setError(null);
     setCopyError(null);
     setBusy(true);
     try {
@@ -48,19 +48,22 @@ export const CreateGame = ({ user }) => {
   };
 
   const addGame = async () => {
-    setError(null);
+    const found = settingsProblems(settings, true);
+    if (!name.trim()) found.unshift('Enter a Name of Game.');
+    if (found.length) {
+      setProblems(found);
+      return;
+    }
     setBusy(true);
     try {
       const { data } = await axios.post('/api/rulesets', { name, ...settingsToRequest(settings) });
       setLastRuleset(data.id);
       window.location.href = '/';
     } catch (err) {
-      setError(errorText(err));
+      setProblems([errorText(err)]);
       setBusy(false);
     }
   };
-
-  const problem = !name.trim() ? 'Enter a Name of Game.' : settingsProblem(settings, true);
 
   return (
     <div id="ruleset-screen">
@@ -107,11 +110,12 @@ export const CreateGame = ({ user }) => {
 
       <RulesetForm value={settings} onChange={setSettings} lists={lists} mode="create" gameName={name} />
 
-      {error && <div className="form-error">{error}</div>}
-      {!error && problem && <div className="form-hint">{problem}</div>}
+      {problems.length > 0 && (
+        <ProblemsPopup title="Can't Add Game" problems={problems} onClose={() => setProblems([])} />
+      )}
 
       <div className="button-row">
-        <button type="button" className="primary" disabled={busy || !!problem} onClick={addGame}>
+        <button type="button" className="primary" disabled={busy} onClick={addGame}>
           Add Game
         </button>
         <button type="button" onClick={() => (window.location.href = '/')}>

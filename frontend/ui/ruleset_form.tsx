@@ -79,31 +79,11 @@ export function settingsToRequest(s) {
   };
 }
 
-// Returns why the form can't be saved yet, or null. `needLists` is true for
-// Create Game, where at least one word list is required.
-export function settingsProblem(s, needLists) {
-  const minPlayers = Number(s.min_players);
-  const minTeam = Number(s.min_team_size);
-  if (!s.max_session_hours || !s.min_players || !s.min_team_size) return 'Fill in the required (*) fields.';
-  // With 2 or 3 players a Single Cluer counts on both teams (see rulesets.js).
-  const maxTeam = minPlayers <= 3 ? minPlayers : minPlayers - 1;
-  if (Number.isInteger(minPlayers) && Number.isInteger(minTeam) && minTeam > maxTeam) {
-    return `Minimum Team Size can be at most ${maxTeam} with ${minPlayers} players.`;
-  }
-  const complete = s.players.filter((p) => p.name.trim() && p.email.trim()).length;
-  if (s.players.some((p) => !isBlank(p) && (!p.name.trim() || !p.email.trim()))) {
-    return 'Every player needs both a name and an email.';
-  }
-  if (complete < 2) return 'Enter at least 2 players.';
-  if (!s.team_mode) return 'Choose a Team Assignment Mode.';
-  if (needLists && !s.wordlist_ids.length) return 'Choose at least one word list.';
-  return null;
-}
-
-// Modify Game: everything wrong or illogical in the form, as a list of
-// messages (empty when it can be saved). The server checks the rest
-// (duplicate players, web addresses...).
-export function settingsProblems(s) {
+// Everything wrong or illogical in the form, as a list of messages (empty
+// when it can be saved). The server checks the rest (duplicate players, web
+// addresses...). `needLists` is true for Create Game, where at least one
+// word list is required.
+export function settingsProblems(s, needLists = false) {
   const problems = [];
   const hours = Number(s.max_session_hours);
   const minPlayers = Number(s.min_players);
@@ -122,6 +102,7 @@ export function settingsProblems(s) {
       );
     }
   }
+  if (!s.team_mode) problems.push('Choose a Team Assignment Mode.');
   const listed = s.players.filter((p) => !isBlank(p));
   if (listed.some((p) => !p.name.trim() || !p.email.trim())) problems.push('Every player needs both a name and an email.');
   if (listed.length < 2) problems.push('A game needs at least 2 players.');
@@ -130,11 +111,26 @@ export function settingsProblems(s) {
       `Minimum Number of Players (${minPlayers}) is more than the ${listed.length} players listed, so a game could never begin.`
     );
   }
+  if (needLists && !s.wordlist_ids.length) problems.push('Choose at least one word list.');
   if (s.timer_on && !(Number(s.first_turn_minutes) > 0 && Number(s.next_turn_minutes) > 0)) {
     problems.push('Both turn durations must be more than 0 when the Timer is on.');
   }
   return problems;
 }
+
+// Lists why the form can't be saved.
+export const ProblemsPopup = ({ title, problems, onClose }) => (
+  <Popup title={title} onClose={onClose}>
+    {problems.map((p) => (
+      <p key={p}>{p}</p>
+    ))}
+    <div className="button-row centered">
+      <button type="button" autoFocus onClick={onClose}>
+        Close
+      </button>
+    </div>
+  </Popup>
+);
 
 const STATUS_LABELS = { pending: 'Pending', verified: 'Verified' };
 const looksLikeEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import axios from 'axios';
-import { RulesetForm, settingsFromRuleset, settingsProblems, settingsToRequest } from '~/ui/ruleset_form';
+import { ProblemsPopup, RulesetForm, settingsFromRuleset, settingsProblems, settingsToRequest } from '~/ui/ruleset_form';
 import { Vocabulary } from '~/ui/vocabulary';
 import { Popup } from '~/ui/popup';
 import { SoundRows } from '~/ui/sound_rows';
@@ -44,20 +44,6 @@ const RenamePopup = ({ rulesetID, oldName, onRenamed, onClose }) => {
 };
 
 const errorText = (err) => err.response?.data?.error || 'Something went wrong. Please try again.';
-
-// Why the settings can't be saved.
-const CannotSavePopup = ({ problems, onClose }) => (
-  <Popup title="Can't Save Game" onClose={onClose}>
-    {problems.map((p) => (
-      <p key={p}>{p}</p>
-    ))}
-    <div className="button-row centered">
-      <button type="button" autoFocus onClick={onClose}>
-        Close
-      </button>
-    </div>
-  </Popup>
-);
 
 // (B2) Modify Game. Any member of the game can change it.
 export const ModifyGame = ({ rulesetID }) => {
@@ -180,7 +166,9 @@ export const ModifyGame = ({ rulesetID }) => {
         </button>
       </div>
 
-      {saveProblems.length > 0 && <CannotSavePopup problems={saveProblems} onClose={() => setSaveProblems([])} />}
+      {saveProblems.length > 0 && (
+        <ProblemsPopup title="Can't Save Game" problems={saveProblems} onClose={() => setSaveProblems([])} />
+      )}
 
       {renaming && (
         <RenamePopup
