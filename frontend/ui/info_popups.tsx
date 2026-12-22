@@ -67,6 +67,19 @@ export const HowToPlay = ({ onClose }) => (
         computer picks 25 random words and assigns roles using the Team Assignment Mode chosen for your game.
       </p>
 
+      <h3>Roles</h3>
+      <ul>
+        <li>
+          <b>Cluers</b> give clues to their teammates meant to lead to guesses of words belonging to that team.
+        </li>
+        <li>
+          <b>Guessers</b> respond to the clues.
+        </li>
+        <li>
+          <b>Floaters</b> can help both teams decide on guesses.
+        </li>
+      </ul>
+
       <h3>Team Assignment Mode Options</h3>
       <ol>
         <li>
