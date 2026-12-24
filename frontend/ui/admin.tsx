@@ -71,7 +71,9 @@ const SESSION_ROWS = [
   ['avg_length_ms', 'Avg length', hoursMinutes],
   ['max_length_ms', 'Max length', hoursMinutes],
   ['avg_boards', 'Avg boards', oneDecimal],
+  ['avg_played', 'Avg played boards', oneDecimal],
   ['max_boards', 'Max boards', String],
+  ['max_played', 'Max played boards', String],
 ];
 const SessionStatsTab = () => {
   const [periods, setPeriods] = React.useState(null);
@@ -100,13 +102,16 @@ const SessionStatsTab = () => {
                 <td key={p.days}>
                   {p[key].value === null ? '—' : format(p[key].value)}
                   <span className="incomplete">{p[key].incomplete ? '*' : ''}</span>
+                  {/* An unseen ".0" lines whole numbers up with the decimals. */}
+                  {(p[key].value === null || format === String) && <span className="unseen">.0</span>}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="hint">* Incomplete information. Length runs from game start to the last click on a board.</p>
+      <p className="hint">* Incomplete information. Length runs from game start to the last click on a board. Played boards had two or
+        more guesses.</p>
     </div>
   );
 };

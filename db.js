@@ -207,6 +207,10 @@ function upgradeSchema(db) {
     db.exec('ALTER TABLE session_log ADD COLUMN game_started_at INTEGER');
     db.exec('ALTER TABLE session_log ADD COLUMN last_click_at INTEGER');
   }
+  if (!hasColumn('session_log', 'played_boards')) {
+    // Boards with two or more guesses; null for sessions logged before this.
+    db.exec('ALTER TABLE session_log ADD COLUMN played_boards INTEGER');
+  }
   if (!hasColumn('rulesets', 'last_session_ended_at')) {
     // Epoch ms; the Start screen shows "Previous session ended ...".
     db.exec('ALTER TABLE rulesets ADD COLUMN last_session_ended_at INTEGER');

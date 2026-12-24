@@ -5,7 +5,7 @@
 // to the play_sessions table after every change, so boards survive a
 // server restart. Browsers long-poll /state, which doubles as a presence
 // heartbeat.
-const { sessionTiming, sessionPlayers } = require('./session_stats');
+const { sessionTiming, sessionPlayers, isPlayed, playedBoards } = require('./session_stats');
 const { Game, randomState, nextGameState, wordsForPass } = require('./game');
 const sounds = require('./sounds');
 const { assignRoles, chooseTeamCluers, newStats, promoteCluer, recordCluer, register } = require('./roles');
@@ -118,10 +118,11 @@ function setupSessions(app, db, requireAuth) {
       const { gameStart, lastClick } = sessionTiming(s);
       const { lastInsertRowid: logID } = db
         .prepare(
-          `INSERT INTO session_log (ruleset_id, started_at, ended_at, players, boards, game_started_at, last_click_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO session_log
+             (ruleset_id, started_at, ended_at, players, boards, game_started_at, last_click_at, played_boards)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         )
-        .run(s.rulesetID, s.startedAt, s.endedAt, players.length, s.boards.length, gameStart, lastClick);
+        .run(s.rulesetID, s.startedAt, s.endedAt, players.length, s.boards.length, gameStart, lastClick, playedBoards(s));
       const addPlayer = db.prepare(
         'INSERT OR IGNORE INTO session_log_players (session_id, user_id) SELECT ?, id FROM users WHERE id = ?'
       );
@@ -323,7 +324,7 @@ function setupSessions(app, db, requireAuth) {
   function timesPlayed(s) {
     const times = {};
     for (const b of s.boards) {
-      if (b.guesses.length >= 2) b.game.words.forEach((w) => (times[w] = (times[w] || 0) + 1));
+      if (isPlayed(b)) b.game.words.forEach((w) => (times[w] = (times[w] || 0) + 1));
     }
     return times;
   }

@@ -902,6 +902,15 @@ button.link-button,
   padding-left: 0;
 }
 
+#admin-screen .session-stats td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#admin-screen .session-stats .unseen {
+  visibility: hidden;
+}
+
 #admin-screen .session-stats .incomplete {
   display: inline-block;
   width: 0.6em;

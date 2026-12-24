@@ -25,6 +25,10 @@ function sessionTiming(s) {
 // Everyone who took part.
 const sessionPlayers = (s) => [...new Set([...(s.everPresent || []), ...Object.keys(s.roles).map(Number)])];
 
+// A board counts as played once it has two or more guesses.
+const isPlayed = (board) => board.guesses.length >= 2;
+const playedBoards = (s) => s.boards.filter(isPlayed).length;
+
 // The most sessions being played at the same moment.
 function maxConcurrent(sessions) {
   const events = sessions.flatMap((x) => [
@@ -54,13 +58,14 @@ function sessionStats(db, now = Date.now()) {
       players: r.players,
       ids: playersOf[r.id] || [],
       boards: r.boards,
+      played: r.played_boards, // null: logged before this was collected
     }));
   for (const { state } of db.prepare('SELECT state FROM play_sessions').all()) {
     const s = JSON.parse(state);
     if (!s.boards.length) continue;
     const ids = sessionPlayers(s);
     const t = sessionTiming(s);
-    sessions.push({ start: t.gameStart, ...t, players: ids.length, ids, boards: s.boards.length });
+    sessions.push({ start: t.gameStart, ...t, players: ids.length, ids, boards: s.boards.length, played: playedBoards(s) });
   }
 
   return WINDOWS.map((days) => {
@@ -74,6 +79,8 @@ function sessionStats(db, now = Date.now()) {
     const max = (a) => (a.length ? Math.max(...a) : null);
     const players = list.map((x) => x.players);
     const boards = list.map((x) => x.boards);
+    const played = list.map((x) => x.played).filter((n) => n !== null);
+    const unplayed = played.length < list.length; // some sessions' counts are missing
     // incomplete: the cell gets an asterisk.
     const cell = (value, incomplete = partial) => ({ value, incomplete });
     return {
@@ -88,9 +95,11 @@ function sessionStats(db, now = Date.now()) {
       avg_length_ms: cell(avg(lengths), partial || untimed),
       max_length_ms: cell(max(lengths), partial || untimed),
       avg_boards: cell(avg(boards)),
+      avg_played: cell(avg(played), partial || unplayed),
       max_boards: cell(max(boards)),
+      max_played: cell(max(played), partial || unplayed),
     };
   });
 }
 
-module.exports = { sessionStats, sessionTiming, sessionPlayers };
+module.exports = { sessionStats, sessionTiming, sessionPlayers, isPlayed, playedBoards };
