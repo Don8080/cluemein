@@ -152,7 +152,7 @@ export const Start = ({ account, setAccount, openLogin }) => {
   const isMember = !!games?.length;
   const infoRow = (
     <div className="start-row info-row">
-      <span className="info-label">Information</span>
+      <span className="start-label">Information:</span>
       <button className="info-button" onClick={() => setInfo('start')}>
         Getting Started
       </button>
@@ -175,7 +175,7 @@ export const Start = ({ account, setAccount, openLogin }) => {
 
       <div className="start-row">
         <label>
-          Choose Game:{' '}
+          <span className="start-label">Choose Game:</span>{' '}
           {games && games.length ? (
             <select value={gameID ?? ''} onChange={(e) => chooseGame(Number(e.target.value))}>
               {games.map((g) => (
