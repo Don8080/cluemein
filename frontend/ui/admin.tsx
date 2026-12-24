@@ -57,10 +57,15 @@ export const Admin = () => {
 // information is incomplete (see session_stats.js).
 const PERIODS = { 7: 'Last 7 days', 30: 'Last 30 days', 91: 'Last 91 days', 365: 'Last year' };
 const oneDecimal = (n) => n.toFixed(1);
+const minutes = (ms) => String(Math.round(ms / 60000));
+// "1 hour 36 minutes", the tooltip of a length.
 const hoursMinutes = (ms) => {
   const min = Math.round(ms / 60000);
-  return min < 60 ? `${min}m` : `${Math.floor(min / 60)}h ${min % 60}m`;
+  const part = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  return min < 60 ? part(min, 'minute') : `${part(Math.floor(min / 60), 'hour')} ${part(min % 60, 'minute')}`;
 };
+const PLAYED_TIP = '2 or more guesses constitutes a played board.';
+// [key, label, format, tooltip of the "?" after the label, tooltip of a value]
 const SESSION_ROWS = [
   ['sessions', 'Sessions', String],
   ['players', 'Players', String],
@@ -68,12 +73,12 @@ const SESSION_ROWS = [
   ['avg_players', 'Avg players per session', oneDecimal],
   ['max_players', 'Max players in a session', String],
   ['max_concurrent', 'Max concurrent sessions', String],
-  ['avg_length_ms', 'Avg length', hoursMinutes],
-  ['max_length_ms', 'Max length', hoursMinutes],
+  ['avg_length_ms', 'Avg length (minutes)', minutes, null, hoursMinutes],
+  ['max_length_ms', 'Max length (minutes)', minutes, null, hoursMinutes],
   ['avg_boards', 'Avg boards', oneDecimal],
-  ['avg_played', 'Avg played boards', oneDecimal],
+  ['avg_played', 'Avg played boards', oneDecimal, PLAYED_TIP],
   ['max_boards', 'Max boards', String],
-  ['max_played', 'Max played boards', String],
+  ['max_played', 'Max played boards', String, PLAYED_TIP],
 ];
 const SessionStatsTab = () => {
   const [periods, setPeriods] = React.useState(null);
@@ -95,23 +100,29 @@ const SessionStatsTab = () => {
           </tr>
         </thead>
         <tbody>
-          {SESSION_ROWS.map(([key, label, format]) => (
+          {SESSION_ROWS.map(([key, label, format, help, tip]) => (
             <tr key={key}>
-              <th>{label}</th>
+              <th>
+                {label}
+                {help && (
+                  <span className="tip-mark" title={help}>
+                    ?
+                  </span>
+                )}
+              </th>
               {periods.map((p) => (
-                <td key={p.days}>
+                <td key={p.days} title={tip && p[key].value !== null ? tip(p[key].value) : undefined}>
                   {p[key].value === null ? '—' : format(p[key].value)}
                   <span className="incomplete">{p[key].incomplete ? '*' : ''}</span>
                   {/* An unseen ".0" lines whole numbers up with the decimals. */}
-                  {(p[key].value === null || format === String) && <span className="unseen">.0</span>}
+                  {(p[key].value === null || format !== oneDecimal) && <span className="unseen">.0</span>}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="hint">* Incomplete information. Length runs from game start to the last click on a board. Played boards had two or
-        more guesses.</p>
+      <p className="hint">* Incomplete information. Length runs from game start to the last click on a board.</p>
     </div>
   );
 };

@@ -907,6 +907,22 @@ button.link-button,
   white-space: nowrap;
 }
 
+/* A "?" whose tooltip explains the row. */
+#admin-screen .session-stats .tip-mark {
+  display: inline-block;
+  width: 1.4em;
+  margin-left: 0.5em;
+  border: 1px solid #bbb;
+  border-radius: 50%;
+  background: #eee;
+  color: #333;
+  font-size: 0.8em;
+  font-weight: bold;
+  line-height: 1.4em;
+  text-align: center;
+  cursor: help;
+}
+
 #admin-screen .session-stats .unseen {
   visibility: hidden;
 }
