@@ -38,6 +38,22 @@ function otherTeam(t) {
   return t;
 }
 
+// The words for one pass through the vocabulary (no word repeats within a
+// pass). Each time a word was played, its odds of being in the pass drop by
+// 60%, relative to the least-played words, which are always in.
+// timesPlayed: word -> number of times (missing = 0).
+const REPLAY_ODDS = 0.4;
+function wordsForPass(words, timesPlayed = {}, rand = Math.random) {
+  const least = words.reduce((n, w) => Math.min(n, timesPlayed[w] || 0), Infinity);
+  // In when a random number is below the word's odds, i.e. draw < 1. If
+  // that leaves too few for a board, the next closest are added.
+  const drawn = words
+    .map((word) => ({ word, draw: rand() / REPLAY_ODDS ** ((timesPlayed[word] || 0) - least) }))
+    .sort((a, b) => a.draw - b.draw);
+  const n = Math.max(WORDS_PER_GAME, drawn.filter((x) => x.draw < 1).length);
+  return drawn.slice(0, n).map((x) => x.word);
+}
+
 // The persistent part of a game: enough to rebuild the board.
 function randomState(words) {
   return {
@@ -49,17 +65,13 @@ function randomState(words) {
   };
 }
 
-// Advance to the next 25 words of the same shuffled word set, reshuffling
-// when the set runs out.
+// Advance to the next 25 words of the same shuffled word set, or null when
+// the set has run out.
 function nextGameState(state) {
-  let permIndex = state.perm_index + WORDS_PER_GAME;
-  let seed = state.seed;
-  if (permIndex + WORDS_PER_GAME >= state.word_set.length) {
-    seed = newSeed();
-    permIndex = 0;
-  }
+  const permIndex = state.perm_index + WORDS_PER_GAME;
+  if (permIndex + WORDS_PER_GAME >= state.word_set.length) return null;
   return {
-    seed,
+    seed: state.seed,
     perm_index: permIndex,
     round: 0,
     revealed: new Array(WORDS_PER_GAME).fill(false),
@@ -177,4 +189,4 @@ class Game {
   }
 }
 
-module.exports = { Game, randomState, nextGameState, WORDS_PER_GAME };
+module.exports = { Game, randomState, nextGameState, wordsForPass, WORDS_PER_GAME };

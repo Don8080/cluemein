@@ -5,7 +5,7 @@
 // to the play_sessions table after every change, so boards survive a
 // server restart. Browsers long-poll /state, which doubles as a presence
 // heartbeat.
-const { Game, randomState, nextGameState } = require('./game');
+const { Game, randomState, nextGameState, wordsForPass } = require('./game');
 const sounds = require('./sounds');
 const { assignRoles, chooseTeamCluers, newStats, promoteCluer, recordCluer, register } = require('./roles');
 
@@ -77,7 +77,7 @@ function setupSessions(app, db, requireAuth) {
       status: 'waiting', // 'waiting' (A2) or 'playing' (C1)
       version: 1,
       words,
-      deck: null, // { seed, perm_index }: position in the shuffled vocabulary
+      deck: null, // { seed, perm_index, words }: position in the shuffled words of this pass
       roles: {}, // userID -> { team: 'red'|'blue'|null, role: 'cluer'|'guesser'|'floater' }
       floatersCanClick: false,
       boards: [], // { game, roles (as dealt), guesses: [{ team, word, color }] }
@@ -313,6 +313,16 @@ function setupSessions(app, db, requireAuth) {
     }
   }
 
+  // How many times each word was on a board that was really played (two or
+  // more guesses) this session.
+  function timesPlayed(s) {
+    const times = {};
+    for (const b of s.boards) {
+      if (b.guesses.length >= 2) b.game.words.forEach((w) => (times[w] = (times[w] || 0) + 1));
+    }
+    return times;
+  }
+
   // leavingRoles: the roles as they were on the board being left, taken
   // before any change that led to this deal (Next Game, a new Cluer...).
   function dealBoard(s, rs, leavingRoles = s.roles) {
@@ -322,10 +332,12 @@ function setupSessions(app, db, requireAuth) {
     const leaving = currentBoard(s);
     if (leaving && !leaving.game.winning_team) leaving.finalRoles = clone(leavingRoles);
     refreshWords(s);
-    const next = s.deck
-      ? nextGameState({ ...s.deck, word_set: s.words })
-      : randomState(s.words);
-    s.deck = { seed: next.seed, perm_index: next.perm_index };
+    // Go on through the shuffled words; when they run out (or the vocabulary
+    // changed), start a new pass, where words already played are less likely.
+    const next =
+      (s.deck && nextGameState({ ...s.deck, word_set: s.deck.words || s.words })) ||
+      randomState(wordsForPass(s.words, timesPlayed(s)));
+    s.deck = { seed: next.seed, perm_index: next.perm_index, words: next.word_set };
     const game = new Game(String(s.boards.length + 1), next, {
       first_turn_ms: rs.timer_on ? rs.first_turn_seconds * 1000 : 0,
       next_turn_ms: rs.timer_on ? rs.next_turn_seconds * 1000 : 0,
