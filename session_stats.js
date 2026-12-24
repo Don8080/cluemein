@@ -57,7 +57,7 @@ function sessionStats(db, now = Date.now()) {
       lastClick: r.last_click_at,
       players: r.players,
       ids: playersOf[r.id] || [],
-      boards: r.boards,
+      boards: r.ignore_boards ? null : r.boards, // null: the count is known to be wrong
       played: r.played_boards, // null: logged before this was collected
     }));
   for (const { state } of db.prepare('SELECT state FROM play_sessions').all()) {
@@ -78,7 +78,8 @@ function sessionStats(db, now = Date.now()) {
     const avg = (a) => (a.length ? a.reduce((t, x) => t + x, 0) / a.length : null);
     const max = (a) => (a.length ? Math.max(...a) : null);
     const players = list.map((x) => x.players);
-    const boards = list.map((x) => x.boards);
+    const boards = list.map((x) => x.boards).filter((n) => n !== null);
+    const ignored = boards.length < list.length;
     const played = list.map((x) => x.played).filter((n) => n !== null);
     const unplayed = played.length < list.length; // some sessions' counts are missing
     // incomplete: the cell gets an asterisk.
@@ -94,9 +95,9 @@ function sessionStats(db, now = Date.now()) {
       max_concurrent: cell(timed.length ? maxConcurrent(timed) : untimed ? null : 0, partial || untimed),
       avg_length_ms: cell(avg(lengths), partial || untimed),
       max_length_ms: cell(max(lengths), partial || untimed),
-      avg_boards: cell(avg(boards)),
+      avg_boards: cell(avg(boards), partial || ignored),
       avg_played: cell(avg(played), partial || unplayed),
-      max_boards: cell(max(boards)),
+      max_boards: cell(max(boards), partial || ignored),
       max_played: cell(max(played), partial || unplayed),
     };
   });
