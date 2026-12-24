@@ -4,6 +4,7 @@ import { LoginPopup } from '~/ui/login_popup';
 import { ChangePassword } from '~/ui/change_password';
 import { AccountPopup } from '~/ui/account_popup';
 import { GettingStarted, HowToPlay } from '~/ui/info_popups';
+import { FeedbackPopup } from '~/ui/feedback_popup';
 import { VideoPopup, joinLabel } from '~/ui/video_popup';
 import { getLastRuleset, setLastRuleset } from '~/ui/prefs';
 import { gameLabel } from '~/ui/ruleset_form';
@@ -42,6 +43,7 @@ export const Start = ({ account, setAccount, openLogin }) => {
   );
   const [pendingNote, setPendingNote] = React.useState(null);
   const [info, setInfo] = React.useState(null); // 'start' | 'play'
+  const [feedback, setFeedback] = React.useState(false); // Feedback popup
   const [video, setVideo] = React.useState(false); // Join Video Session popup
 
   React.useEffect(() => {
@@ -157,6 +159,11 @@ export const Start = ({ account, setAccount, openLogin }) => {
       <button className="info-button" onClick={() => setInfo('play')}>
         How to Play
       </button>
+      {user && (
+        <button className="feedback-button" onClick={() => setFeedback(true)}>
+          Feedback
+        </button>
+      )}
     </div>
   );
 
@@ -221,6 +228,7 @@ export const Start = ({ account, setAccount, openLogin }) => {
 
       {info === 'start' && <GettingStarted onClose={() => setInfo(null)} />}
       {video && chosen?.video_url && <VideoPopup rulesetID={chosen.id} url={chosen.video_url} onClose={() => setVideo(false)} />}
+      {feedback && user && <FeedbackPopup email={user.email} onClose={() => setFeedback(false)} />}
       {info === 'play' && <HowToPlay onClose={() => setInfo(null)} />}
 
       {popup?.kind === 'login' && !(popup.invite && user) && (

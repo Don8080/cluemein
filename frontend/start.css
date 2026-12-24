@@ -684,6 +684,33 @@ button.link-button,
   color: #2b1d00;
 }
 
+#start button.feedback-button {
+  border: none;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  background: #add8e6;
+  color: #12323d;
+}
+
+#start button.feedback-button:hover {
+  filter: brightness(1.05);
+}
+
+.feedback-form .field-count {
+  color: #888;
+}
+
+.feedback-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.25em;
+  padding: 0.45em;
+  font: inherit;
+  font-size: 1em;
+  resize: vertical;
+}
+
 #start button.create-game:hover:not(:disabled),
 #start button.modify-game:hover:not(:disabled),
 #start button.info-button:hover {

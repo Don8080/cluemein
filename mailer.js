@@ -14,12 +14,15 @@ const FROM_VERIFY = `Clue Me In Email Verification <${process.env.FROM_EMAIL}>`;
 const FROM_RESET = `Clue Me In Password Reset <${process.env.FROM_EMAIL}>`;
 const FROM_VIDEO = `Clue Me In Video Session <${process.env.FROM_EMAIL}>`;
 const FROM_INVITE = `Clue Me In Invitation <${process.env.FROM_EMAIL}>`;
+const FROM_FEEDBACK = `Clue Me In Feedback <${process.env.FROM_EMAIL}>`;
 
-async function sendEmail({ from, to, subject, text, html }) {
+// `to` is one address or a list; replies go to `replyTo` when given.
+async function sendEmail({ from, to, replyTo, subject, text, html }) {
   await ses.send(
     new SendEmailCommand({
       Source: from,
-      Destination: { ToAddresses: [to] },
+      Destination: { ToAddresses: [].concat(to) },
+      ...(replyTo && { ReplyToAddresses: [replyTo] }),
       Message: {
         Subject: { Data: subject, Charset: 'UTF-8' },
         Body: {
@@ -31,4 +34,4 @@ async function sendEmail({ from, to, subject, text, html }) {
   );
 }
 
-module.exports = { sendEmail, FROM_VERIFY, FROM_RESET, FROM_VIDEO, FROM_INVITE };
+module.exports = { sendEmail, FROM_VERIFY, FROM_RESET, FROM_VIDEO, FROM_INVITE, FROM_FEEDBACK };

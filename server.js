@@ -9,6 +9,7 @@ const { setupAuth } = require('./auth');
 const { setupRulesets } = require('./rulesets');
 const { setupSessions } = require('./session');
 const { setupAdmin } = require('./admin');
+const { setupFeedback } = require('./feedback');
 
 const PORT = process.env.PORT || 3003;
 
@@ -54,6 +55,7 @@ const { requireAuth } = setupAuth(app, db);
 setupRulesets(app, db, requireAuth);
 const sessions = setupSessions(app, db, requireAuth);
 setupAdmin(app, db, requireAuth, sessions);
+setupFeedback(app, db, requireAuth);
 
 // Standard word lists, in picker order, with word counts.
 app.get('/api/wordlists', requireAuth, (req, res) => {
