@@ -5,6 +5,7 @@
 // to the play_sessions table after every change, so boards survive a
 // server restart. Browsers long-poll /state, which doubles as a presence
 // heartbeat.
+const { sessionTiming, sessionPlayers } = require('./session_stats');
 const { Game, randomState, nextGameState, wordsForPass } = require('./game');
 const sounds = require('./sounds');
 const { assignRoles, chooseTeamCluers, newStats, promoteCluer, recordCluer, register } = require('./roles');
@@ -110,13 +111,17 @@ function setupSessions(app, db, requireAuth) {
     entry.s.ended = reason;
     entry.s.endedAt = Date.now();
     db.prepare('UPDATE rulesets SET last_session_ended_at = ? WHERE id = ?').run(entry.s.endedAt, entry.s.rulesetID);
-    // Session log for Admin → Ruleset Stats (sessions that dealt a board).
+    // Session log for Admin → Session Stats (sessions that dealt a board).
     const s = entry.s;
     if (s.boards.length && reason !== 'deleted') {
-      const players = [...new Set([...(s.everPresent || []), ...Object.keys(s.roles).map(Number)])];
+      const players = sessionPlayers(s);
+      const { gameStart, lastClick } = sessionTiming(s);
       const { lastInsertRowid: logID } = db
-        .prepare('INSERT INTO session_log (ruleset_id, started_at, ended_at, players, boards) VALUES (?, ?, ?, ?, ?)')
-        .run(s.rulesetID, s.startedAt, s.endedAt, players.length, s.boards.length);
+        .prepare(
+          `INSERT INTO session_log (ruleset_id, started_at, ended_at, players, boards, game_started_at, last_click_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(s.rulesetID, s.startedAt, s.endedAt, players.length, s.boards.length, gameStart, lastClick);
       const addPlayer = db.prepare(
         'INSERT OR IGNORE INTO session_log_players (session_id, user_id) SELECT ?, id FROM users WHERE id = ?'
       );
@@ -710,6 +715,7 @@ function setupSessions(app, db, requireAuth) {
     } catch (err) {
       return err.message;
     }
+    s.lastClickAt = Date.now(); // for session lengths (session_stats.js)
     // `round` groups a team's guesses by turn for the guess lists.
     const word = board.game.words[body.index];
     const sameTurn = board.guesses.filter((g) => g.round === round && g.team === team);
@@ -839,6 +845,7 @@ function setupSessions(app, db, requireAuth) {
     const at = list.indexOf(idx);
     if (at >= 0) list.splice(at, 1);
     else list.push(idx);
+    s.lastClickAt = Date.now();
     return null;
   });
 

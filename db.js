@@ -201,6 +201,12 @@ function upgradeSchema(db) {
   if (!hasColumn('rulesets', 'description')) {
     db.exec('ALTER TABLE rulesets ADD COLUMN description TEXT');
   }
+  if (!hasColumn('session_log', 'game_started_at')) {
+    // Epoch ms, for session lengths (session_stats.js). Both are null for
+    // sessions that ended before these were collected.
+    db.exec('ALTER TABLE session_log ADD COLUMN game_started_at INTEGER');
+    db.exec('ALTER TABLE session_log ADD COLUMN last_click_at INTEGER');
+  }
   if (!hasColumn('rulesets', 'last_session_ended_at')) {
     // Epoch ms; the Start screen shows "Previous session ended ...".
     db.exec('ALTER TABLE rulesets ADD COLUMN last_session_ended_at INTEGER');

@@ -1,11 +1,11 @@
 import * as React from 'react';
 import axios from 'axios';
 
-// Admin page (admins only; anyone else is sent to Start). Four tabs; only
-// Database is built so far.
+// Admin page (admins only; anyone else is sent to Start).
 const TABS = [
   ['database', 'Database'],
   ['rulesets', 'Ruleset Stats'],
+  ['sessions', 'Session Stats'],
   ['accounts', 'Account Stats'],
   ['vocabulary', 'Vocabulary Stats'],
 ];
@@ -38,6 +38,8 @@ export const Admin = () => {
           <DatabaseTab />
         ) : tab === 'rulesets' ? (
           <RulesetStatsTab />
+        ) : tab === 'sessions' ? (
+          <SessionStatsTab />
         ) : tab === 'accounts' ? (
           <AccountStatsTab />
         ) : (
@@ -51,7 +53,65 @@ export const Admin = () => {
   );
 };
 
-// Ruleset Stats: counts of games (Rulesets) and their sessions.
+// Session Stats: one column per period; an asterisk marks a cell whose
+// information is incomplete (see session_stats.js).
+const PERIODS = { 7: 'Last 7 days', 30: 'Last 30 days', 91: 'Last 91 days', 365: 'Last year' };
+const oneDecimal = (n) => n.toFixed(1);
+const hoursMinutes = (ms) => {
+  const min = Math.round(ms / 60000);
+  return min < 60 ? `${min}m` : `${Math.floor(min / 60)}h ${min % 60}m`;
+};
+const SESSION_ROWS = [
+  ['sessions', 'Sessions', String],
+  ['players', 'Players', String],
+  ['min_players', 'Min players in a session', String],
+  ['avg_players', 'Avg players per session', oneDecimal],
+  ['max_players', 'Max players in a session', String],
+  ['max_concurrent', 'Max concurrent sessions', String],
+  ['avg_length_ms', 'Avg length', hoursMinutes],
+  ['max_length_ms', 'Max length', hoursMinutes],
+  ['avg_boards', 'Avg boards', oneDecimal],
+  ['max_boards', 'Max boards', String],
+];
+const SessionStatsTab = () => {
+  const [periods, setPeriods] = React.useState(null);
+  const [error, setError] = React.useState(null);
+  React.useEffect(() => {
+    axios.get('/api/admin/session-stats').then(({ data }) => setPeriods(data)).catch((err) => setError(errorText(err)));
+  }, []);
+  if (error) return <div className="form-error">{error}</div>;
+  if (!periods) return <p className="hint">Loading…</p>;
+  return (
+    <div>
+      <table className="admin-deciles session-stats">
+        <thead>
+          <tr>
+            <th />
+            {periods.map((p) => (
+              <th key={p.days}>{PERIODS[p.days]}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SESSION_ROWS.map(([key, label, format]) => (
+            <tr key={key}>
+              <th>{label}</th>
+              {periods.map((p) => (
+                <td key={p.days}>
+                  {p[key].value === null ? '—' : format(p[key].value)}
+                  <span className="incomplete">{p[key].incomplete ? '*' : ''}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">* Incomplete information. Length runs from game start to the last click on a board.</p>
+    </div>
+  );
+};
+
+// Ruleset Stats: counts of games (Rulesets).
 const RulesetStatsTab = () => {
   const [s, setS] = React.useState(null);
   const [error, setError] = React.useState(null);
@@ -61,7 +121,6 @@ const RulesetStatsTab = () => {
   if (error) return <div className="form-error">{error}</div>;
   if (!s) return <p className="hint">Loading…</p>;
 
-  const none = <span className="hint">no sessions logged yet</span>;
   const rows = [
     ['Total number of Rulesets', <>{s.total}{s.deleted ? <span className="hint"> (plus {s.deleted} deleted)</span> : null}</>],
     [
@@ -74,10 +133,6 @@ const RulesetStatsTab = () => {
     ],
     ['Played in the last 7 days / 30 days / year', `${s.played.days7} / ${s.played.days30} / ${s.played.year}`],
     ['Average number of accounts listed', s.avg_accounts ?? '—'],
-    ['Average number of players per session', s.avg_players ?? none],
-    ['Largest number of players in a session', s.max_players ? `${s.max_players.players} (${s.max_players.name})` : none],
-    ['Average number of sessions this week (Rulesets played in the last 7 days)', s.avg_sessions_week ?? <span className="hint">none in the last 7 days</span>],
-    ['Largest number of sessions this week', s.max_sessions_week ? `${s.max_sessions_week.sessions} (${s.max_sessions_week.name})` : <span className="hint">none in the last 7 days</span>],
     ['Average Vocabulary size', s.avg_vocab ?? '—'],
     ['Largest Vocabulary size', s.max_vocab ? `${s.max_vocab.words} (${s.max_vocab.name})` : '—'],
   ];
@@ -95,8 +150,7 @@ const RulesetStatsTab = () => {
         </tbody>
       </table>
       <p className="hint">
-        Session figures (5–8) come from the session log, which began on 10/16/26; {s.sessions_logged} session
-        {s.sessions_logged === 1 ? '' : 's'} logged so far. "Played" counts each Ruleset's most recent session.
+        "Played" counts each Ruleset's most recent session.
       </p>
     </div>
   );

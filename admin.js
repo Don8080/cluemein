@@ -6,6 +6,7 @@ const path = require('path');
 const express = require('express');
 const { DatabaseSync, backup } = require('node:sqlite');
 const { upgradeSchema, DB_PATH } = require('./db');
+const { sessionStats } = require('./session_stats');
 
 const RESTORE_MAX = 500 * 1024 * 1024; // a backup this large would be surprising
 // Tables a Clue Me In backup must have.
@@ -136,9 +137,10 @@ function setupAdmin(app, db, requireAuth, { forgetLive }) {
     });
   });
 
-  // Ruleset Stats tab. Counts cover active (not deleted) games; session
-  // figures come from session_log, which starts with this feature. "This
-  // week" and "the prior week" both mean the last 7 days.
+  // Session Stats tab (session_stats.js).
+  app.get('/api/admin/session-stats', requireAdmin, (req, res) => res.json(sessionStats(db)));
+
+  // Ruleset Stats tab. Counts cover active (not deleted) games.
   app.get('/api/admin/ruleset-stats', requireAdmin, (req, res) => {
     const one = (sql, ...args) => db.prepare(sql).get(...args);
     const DAY = 24 * 60 * 60 * 1000;
@@ -147,23 +149,12 @@ function setupAdmin(app, db, requireAuth, { forgetLive }) {
       one('SELECT COUNT(*) AS n FROM rulesets WHERE active = 1 AND last_session_ended_at >= ?', now - days * DAY).n;
     const round1 = (x) => (x === null || x === undefined ? null : Math.round(x * 10) / 10);
 
-    const weekSessions = db
-      .prepare(
-        `SELECT r.name, COUNT(*) AS n FROM session_log l JOIN rulesets r ON r.id = l.ruleset_id
-          WHERE l.started_at >= ? GROUP BY l.ruleset_id ORDER BY n DESC, r.name`
-      )
-      .all(now - 7 * DAY);
     const vocab = db
       .prepare(
         `SELECT r.name, COUNT(w.word) AS n FROM rulesets r LEFT JOIN ruleset_words w ON w.ruleset_id = r.id
           WHERE r.active = 1 GROUP BY r.id ORDER BY n DESC, r.name`
       )
       .all();
-    const biggestSession = one(
-      `SELECT r.name, l.players FROM session_log l JOIN rulesets r ON r.id = l.ruleset_id
-        ORDER BY l.players DESC, l.ended_at DESC LIMIT 1`
-    );
-
     res.json({
       total: one('SELECT COUNT(*) AS n FROM rulesets WHERE active = 1').n,
       deleted: one('SELECT COUNT(*) AS n FROM rulesets WHERE active = 0').n,
@@ -179,11 +170,6 @@ function setupAdmin(app, db, requireAuth, { forgetLive }) {
              LEFT JOIN ruleset_members m ON m.ruleset_id = r.id WHERE r.active = 1 GROUP BY r.id)`
         ).a
       ),
-      sessions_logged: one('SELECT COUNT(*) AS n FROM session_log').n,
-      avg_players: round1(one('SELECT AVG(players) AS a FROM session_log').a),
-      max_players: biggestSession ? { players: biggestSession.players, name: biggestSession.name } : null,
-      avg_sessions_week: weekSessions.length ? round1(weekSessions.reduce((t, x) => t + x.n, 0) / weekSessions.length) : null,
-      max_sessions_week: weekSessions.length ? { sessions: weekSessions[0].n, name: weekSessions[0].name } : null,
       avg_vocab: vocab.length ? Math.round(vocab.reduce((t, x) => t + x.n, 0) / vocab.length) : null,
       max_vocab: vocab.length ? { words: vocab[0].n, name: vocab[0].name } : null,
     });

@@ -896,6 +896,18 @@ button.link-button,
   font-weight: bold;
 }
 
+/* Session Stats: row labels at the left; asterisks don't shift the numbers. */
+#admin-screen .session-stats tbody th {
+  text-align: left;
+  padding-left: 0;
+}
+
+#admin-screen .session-stats .incomplete {
+  display: inline-block;
+  width: 0.6em;
+  text-align: left;
+}
+
 /* Waiting Room: Join Video Session about half a button's width past Begin Game. */
 #start button.join-video.waiting-video {
   margin-left: 3.5em;
