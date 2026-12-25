@@ -169,7 +169,8 @@ export const HowToPlay = ({ onClose }) => (
       </p>
       <p>
         <b>Clues:</b> Anyone can type the clue and its number above the board and click <u>Post</u> to show it to
-        everyone. Posting is optional. Click <u>Session History</u> to review earlier boards and clues.
+        everyone. Posting is optional. The Cluer for the team waiting for their next turn can type in the next clue in
+        advance, and post it when their turn arrives. Click <u>Session History</u> to review earlier boards and clues.
       </p>
       <p>
         <b>Timer:</b> If the game uses a timer, the first turn can be longer than the rest. A sound plays when 30 seconds
