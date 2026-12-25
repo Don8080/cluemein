@@ -153,6 +153,30 @@ export const HowToPlay = ({ onClose }) => (
         can float). Clicking <u>Two Cluers</u> switches back.
       </p>
 
+      <h3>Using the Board</h3>
+      <p>
+        <b>Guessing:</b> Guessers click a word to guess it, but only on their own team's turn. Floaters can click only
+        when <u>Floaters Can Click</u> is checked, or when the active team has no other guessers.
+      </p>
+      <p>
+        <b>Marking a word:</b> Guessers can right-click a word to mark it for later consideration without guessing it.
+        Right-click it again to clear the mark. With <u>Safe Click Mode</u> checked, an ordinary click marks a word too,
+        which prevents accidental guesses.
+      </p>
+      <p>
+        <b>Enlarging a word:</b> Move the mouse over a word, or drag a finger across the board on a touch screen, to
+        enlarge it on your screen only.
+      </p>
+      <p>
+        <b>Clues:</b> Anyone can type the clue and its number above the board and click <u>Post</u> to show it to
+        everyone. Posting is optional. Click <u>Session History</u> to review earlier boards and clues.
+      </p>
+      <p>
+        <b>Timer:</b> If the game uses a timer, the first turn can be longer than the rest. A sound plays when 30 seconds
+        are left and again when time runs out. Click <u>Sound</u> to turn it off. There you can toggle from{' '}
+        <u>My Device</u> to <u>All Players</u>. Click <u>Modify Game</u> to select a new sound file or modulate the level.
+      </p>
+
       <h3>Next Board vs Next Game</h3>
       <p>
         If Cluers agree, for any reason, to reject a particular set of 25 words, they can click <u>Next Board</u> to
