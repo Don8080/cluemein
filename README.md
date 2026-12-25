@@ -1,34 +1,38 @@
 # Clue Me In
 
-**Play it now at [cluemein.net](https://cluemein.net).** There is nothing to install: it runs in your browser.
+This is a modification of the code from HorsePaste.com. It is available at ClueMeIn.net (https://cluemein.net).
+
+Core differences from HorsePaste:
+- Login is required (free).
+- Team assignments and roles are known by the system and can be assigned by the system in several modes.
+- Roles are Cluer, Guesser, and sometimes Floater (a floater helps both teams make guesses).
+- This means, for example, a Blue team guesser can no longer guess when it is Red’s turn.
+- When the system assigns roles, it distributes Cluer and Floater roles evenly.
+- Floaters can not click guesses (unless overridden).
+- Vocabulary changes and game settings are remembered, so no need to re-enter them every session.
+- When using a timer, the first clue can get additional time.
+- Audible timer with 30 second warning you can replace, modulate or turn off.
+- A mouseover will temporarily highlight a word on the board.
+- Guessers can mark a word for consideration without guessing outright.
+- Clues can be recorded, and reviewed.
+- A video chat url (eg Zoom address) can be associated with a game.
+- Prev Board, Next Board and Next Game buttons are available.
+- For a revealed (finished) board, the Assassin word is easier to locate (for Cluers).
+- There are special arrangements for 2 and 3 players.
+- You can email invitations to players, eliminating the need for verification.
+- Getting Started and How to Play information is on the Start page.
 
 Clue Me In is a site for playing a Codenames-style word game online with friends. Two teams, Red and Blue, race to guess all of their own words on a board of 25, following clues from their team's Cluer.
 
-## Getting started
-
-1. Go to [cluemein.net](https://cluemein.net) and click **Login** to create an account. You will be sent an email to verify your address. If a friend sent you an invitation, follow its link instead.
-2. Choose a game that you have been added to, or click **Create Game** to set one up and invite your own group.
-3. Click **Join Session**. Once enough players have joined, anyone can click **Begin Game**.
-
-**Getting Started** and **How to Play** on the Start page explain the rest, and the **Feedback** button there (once you are logged in) sends us your comments and problem reports.
-
-## Features
-
-- **Automatic roles:** Cluers, guessers and Floaters (who help both teams) are assigned for you, with turns shared as evenly as possible. You can also keep fixed teams or fixed roles, or change roles by hand.
-- **Groups of 2 or more:** there are special arrangements for 2 and 3 players.
-- **Your choice of words:** standard word lists in English and many other languages, plus words of your own. Each game keeps its own vocabulary.
-- **Saved games:** your group's players and settings are kept for next time, and a session in progress survives a server restart.
-- **Extras:** a turn timer with sounds you can replace, session history, and a link to your group's video chat.
-
 ## Credits
 
-Based on [HorsePaste](https://github.com/jbowens/horsepaste) by jbowens. The React front end grew out of HorsePaste's; its Go server was replaced with Node.
+Based on [HorsePaste](https://github.com/jbowens/horsepaste) by jbowens, available at HorsePaste.com. The React front end grew out of HorsePaste's; its Go server was replaced with Node.
 
 ---
 
 ## For developers
 
-You only need this section to run your own copy of the code. To play, use [cluemein.net](https://cluemein.net).
+You only need this section to run your own copy of the code. Alternatively, use [cluemein.net](https://cluemein.net).
 
 ### Running locally
 
