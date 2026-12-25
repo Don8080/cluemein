@@ -5,8 +5,8 @@ This is a modification of the code from HorsePaste.com. It is available at ClueM
 Core differences from HorsePaste:
 - Login is required (free).
 - Team assignments and roles are known by the system and can be assigned by the system in several modes.
-- Roles are Cluer, Guesser, and sometimes Floater (a floater helps both teams make guesses).
 - This means, for example, a Blue team guesser can no longer guess when it is Red’s turn.
+- Roles are Cluer, Guesser, and sometimes Floater (a floater helps both teams make guesses).
 - When the system assigns roles, it distributes Cluer and Floater roles evenly.
 - Floaters can not click guesses (unless overridden).
 - Vocabulary changes and game settings are remembered, so no need to re-enter them every session.
