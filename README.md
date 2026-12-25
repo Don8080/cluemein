@@ -18,7 +18,7 @@ Core differences from HorsePaste:
 - A video chat url (eg Zoom address) can be associated with a game.
 - Prev Board, Next Board and Next Game buttons are available.
 - For a revealed (finished) board, the Assassin word is easier to locate (for Cluers).
-- There are special arrangements for 2 and 3 players.
+- There are special arrangements for 2 and 3 player games.
 - You can email invitations to players, eliminating the need for verification.
 - Getting Started and How to Play information is on the Start page.
 
